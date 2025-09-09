@@ -6,12 +6,14 @@
 ![Redis](https://img.shields.io/badge/Redis-Session-red.svg)
 ![MySQL](https://img.shields.io/badge/Database-MySQL-blue.svg)
 
-这是一个基于 Spring Boot 3.2.3 的企业级项目模板，集成了常用的开发组件和最佳实践，可以作为新项目开发的起始模板。
+这是一个基于 Spring Boot 3.2.3 的**打牌积分系统**，支持多房间并发，每个房间最多10人。系统集成了完整的用户管理、房间管理和积分转账功能。
 
 ## 🚀 项目特性
 
 ### 核心功能
 - ✅ **用户管理系统** - 完整的用户注册、登录、信息管理功能
+- ✅ **房间管理系统** - 创建房间、加入房间、房间信息管理
+- ✅ **积分转账系统** - 房间内积分转账、交易记录查询
 - ✅ **会话管理** - 基于 Redis 的分布式会话管理
 - ✅ **权限控制** - AOP 注解式权限检查
 - ✅ **API 文档** - 集成 Knife4j 自动生成接口文档
@@ -19,6 +21,15 @@
 - ✅ **多环境配置** - 支持开发、测试、生产环境配置
 - ✅ **连接池监控** - Druid 连接池性能监控
 - ✅ **IP 地址解析** - 支持 IP 归属地查询
+
+### 打牌积分系统特性
+- 🎮 **多房间支持** - 同时支持多个房间并发运行
+- 🏠 **4位房间号** - 自动生成唯一的4位数字房间号
+- 👥 **房间容量** - 每个房间最多支持10个玩家
+- 💰 **积分系统** - 支持小数积分转账，精度到2位小数
+- ⏰ **房间过期** - Redis存储房间信息，24小时自动过期
+- 📊 **交易记录** - 完整的积分转账历史记录
+- 🔒 **权限控制** - 只有房间内成员才能进行积分操作
 
 ### 技术特性
 - 🔥 **最新技术栈** - Spring Boot 3.2.3 + Java 21
@@ -128,6 +139,7 @@ mvnw.cmd spring-boot:run  # Windows
 
 ### 主要接口
 
+#### 用户管理接口
 | 接口 | 方法 | 说明 |
 |------|------|------|
 | `/api/user/register` | POST | 用户注册 |
@@ -136,6 +148,22 @@ mvnw.cmd spring-boot:run  # Windows
 | `/api/user/current` | GET | 获取当前用户信息 |
 | `/api/user/update` | POST | 更新用户信息 |
 | `/api/user/update/password` | POST | 修改密码 |
+
+#### 房间管理接口
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `/api/room/create` | POST | 创建房间 |
+| `/api/room/join` | POST | 加入房间 |
+| `/api/room/info/{roomCode}` | GET | 获取房间信息 |
+| `/api/room/leave/{roomCode}` | POST | 离开房间 |
+
+#### 积分管理接口
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `/api/score/transfer` | POST | 积分转账 |
+| `/api/score/transactions/{roomCode}` | GET | 获取房间交易记录 |
+
+> 📖 **详细API文档**: 查看 [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) 获取完整的接口文档和使用示例。
 
 ## ⚙️ 配置说明
 
@@ -210,6 +238,35 @@ if (user == null) {
 | status | int | 账户状态 |
 | create_time | datetime | 创建时间 |
 | update_time | datetime | 更新时间 |
+
+### 房间表 (rooms)
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | bigint | 房间ID |
+| room_code | varchar(4) | 4位数字房间号 |
+| room_name | varchar(100) | 房间名称 |
+| creator_id | bigint | 创建者ID |
+| status | int | 房间状态(1=活跃,0=关闭) |
+| max_players | int | 最大玩家数量 |
+| create_time | datetime | 创建时间 |
+| update_time | datetime | 更新时间 |
+
+### 积分交易记录表 (score_transactions)
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | bigint | 交易ID |
+| room_code | varchar(4) | 房间号 |
+| from_user_id | bigint | 支出用户ID |
+| to_user_id | bigint | 接收用户ID |
+| amount | decimal(10,2) | 积分数量 |
+| transaction_time | datetime | 交易时间 |
+| remark | varchar(255) | 备注 |
+
+### Redis 数据结构
+| Key | Type | 说明 | TTL |
+|-----|------|------|-----|
+| `room:players:{roomCode}` | Set | 房间玩家ID集合 | 24小时 |
+| `room:scores:{roomCode}` | Hash | 房间积分记录 | 24小时 |
 
 ## 🔍 监控
 

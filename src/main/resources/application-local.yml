@@ -35,26 +35,26 @@ spring:
         login-username: admin
         login-password: admin123
   data:
-    # Redis 配置
+    # Redis 配置（简化版本）
     redis:
       database: 0
       host: localhost
-      timeout: 10000
       port: 6379
-      lettuce:
+      timeout: 3000ms
+      connect-timeout: 3000ms
+      jedis:
         pool:
           max-active: 8
-          max-wait: -1
+          max-wait: 3000ms
           max-idle: 8
-          min-idle: 0
+          min-idle: 1
   session:
-    store-type: redis # 明确指定存储类型为 Redis
+    store-type: redis # 重新启用Redis Session
     timeout: 1800  # 30分钟，单位是秒
     redis:
-      flush-mode: immediate # 改为immediate，实现实时刷新
+      flush-mode: on_save # 改为on_save，减少Redis压力
       namespace: spring:session
-      cleanup-cron: 0 * * * * * # 每分钟清理过期会话
-    save-mode: always # 总是保存session，确保更新最后访问时间
+    save-mode: on_set_attribute # 只在设置属性时保存
 # MyBatis Plus 开发环境配置
 mybatis-plus:
   configuration:

@@ -20,6 +20,9 @@ server:
     # 设置Tomcat的文件上传限制
     max-http-form-post-size: 10MB
     max-swallow-size: 10MB
+    # 支持跨域的额外配置
+    accesslog:
+      enabled: false
 
 # knife4j
 knife4j:

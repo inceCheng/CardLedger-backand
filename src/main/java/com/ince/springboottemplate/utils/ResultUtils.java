@@ -28,13 +28,14 @@ public class ResultUtils {
     }
 
     /**
-     * 失败
+     * 失败（指定泛型类型）
      *
      * @param code    错误码
      * @param message 错误信息
+     * @param <T>     数据类型
      * @return 响应
      */
-    public static BaseResponse<?> error(int code, String message) {
+    public static <T> BaseResponse<T> error(int code, String message) {
         return new BaseResponse<>(code, null, message);
     }
 
